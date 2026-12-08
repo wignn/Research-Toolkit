@@ -1,0 +1,7 @@
+# Story patterns
+Proposal: title/context -> observed problem and evidence -> related work and bounded gap -> research question/goal -> scope -> architecture -> design/variables -> scenarios/metrics -> validity/pilot -> expected contribution and timeline. Collapse or reorder for duration. Keep planned findings clearly future tense.
+Defense: question and problem -> gap/contribution -> method -> evidence/validity -> key result per RQ -> interpretation and limitations -> conclusion/next work. Keep backups for raw results, configs, alternative explanations, references and definitions.
+
+Design guidance (not an official template): use restrained palette, strong alignment, readable contrast and consistent hierarchy. Set type after actual slide dimensions and viewing distance; avoid fitting paragraph blocks by shrinking text. Use short labels; explain acronyms. Keep chart source/notes visible and no ornamental gradients or generic stock graphics that distract. For Kafka diagrams distinguish generator, broker, consumer, sink, timestamps and lag; for serverless distinguish generator, trigger, execution, monitoring and billed cost. Treat these as examples, not assumptions about active topic.
+
+Slide QA: compare against actual manuscript, inspect every rendered slide; verify labels, units, values, sources, page numbers and template. Confirm animations, media and hyperlinks in native viewer only if relevant and available. Static render doesn't prove animation behavior.

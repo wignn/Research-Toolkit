@@ -1,0 +1,4 @@
+interface:
+  display_name: Thesis Revision Manager
+  short_description: Track and implement thesis revisions from supervisor/examiner
+    comments, Word annotations, meeting notes and re

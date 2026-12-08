@@ -1,0 +1,4 @@
+interface:
+  display_name: Citation Field Preservation
+  short_description: Protect and audit live Microsoft Word citation fields, Mendeley
+    Cite, legacy Mendeley/Zotero fields, bibliogra

@@ -1,0 +1,4 @@
+interface:
+  display_name: Document Format Auditor
+  short_description: Audit document formatting against a supplied institutional guide,
+    template or explicit style contract

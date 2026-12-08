@@ -1,0 +1,4 @@
+interface:
+  display_name: DOCX Precision Editor
+  short_description: Edit existing Word DOCX documents surgically while preserving
+    formatting, styles, sections, numbering, tables,

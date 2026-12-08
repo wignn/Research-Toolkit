@@ -1,0 +1,4 @@
+interface:
+  display_name: Document Visual QA
+  short_description: Render and visually inspect Word, PDF, PowerPoint and print-layout
+    outputs before delivery
