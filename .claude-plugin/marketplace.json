@@ -1,14 +1,14 @@
 {
   "name": "skripsi-tools",
-  "description": "Claude Code plugins for Indonesian thesis research and document work.",
+  "description": "Research Toolkit for academic and technical writing.",
   "owner": {
     "name": "Skripsi Tools maintainers"
   },
   "plugins": [
     {
-      "name": "skripsi",
+      "name": "research",
       "source": "./",
-      "description": "Skills for Indonesian thesis research, writing, document QA, and defense."
+      "description": "Skills for academic papers, technical reports, theses, and document review."
     }
   ]
 }

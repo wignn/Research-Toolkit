@@ -1,7 +1,7 @@
 {
-  "name": "skripsi",
-  "version": "2.2.0",
-  "description": "Skills for Indonesian thesis research, Word revisions, document QA, and defense preparation.",
+  "name": "research",
+  "version": "3.0.0",
+  "description": "Research Toolkit skills for academic papers, technical reports, theses, and document review.",
   "author": {
     "name": "Skripsi Tools maintainers"
   }
