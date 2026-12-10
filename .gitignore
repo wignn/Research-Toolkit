@@ -1,0 +1,14 @@
+# Local design and implementation notes
+/V*-DESIGN.md
+/docs/superpowers/
+
+# Local agent settings and worktrees
+/.claude/settings.local.json
+/.claude/worktrees/
+/.worktrees/
+/.superpowers/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

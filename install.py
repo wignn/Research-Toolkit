@@ -12,7 +12,7 @@ NAMES = ('unsika-thesis','thesis-consistency-auditor','performance-benchmarking'
          'indonesian-academic-writing','research-integrity','thesis-defense',
          'docx-precision-editor','document-format-auditor','document-visual-qa',
          'thesis-revision-manager','document-template-engine','academic-table-designer',
-         'academic-slide-designer','document-diff','citation-field-preservation')
+         'academic-slide-designer','document-diff','citation-field-preservation','preflight')
 
 
 def linked(path):

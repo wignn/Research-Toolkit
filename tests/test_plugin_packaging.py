@@ -19,7 +19,7 @@ class PluginPackagingTests(unittest.TestCase):
         self.assertEqual(set(manifest), {'name', 'version', 'description', 'author'})
         self.assertTrue(manifest['author']['name'].strip())
         self.assertEqual(manifest['name'], 'skripsi')
-        self.assertEqual(manifest['version'], '2.1.0')
+        self.assertEqual(manifest['version'], '2.2.0')
         self.assertTrue(manifest['description'].strip())
         self.assertFalse((ROOT / 'hooks').exists())
         self.assertFalse((ROOT / '.mcp.json').exists())
@@ -44,7 +44,8 @@ class PluginPackagingTests(unittest.TestCase):
             if path.is_file()
         }
         self.assertEqual(discovered, set(names))
-        self.assertEqual(len(discovered), 15)
+        self.assertIn('preflight', discovered)
+        self.assertEqual(len(discovered), 16)
 
 
 if __name__ == '__main__':
