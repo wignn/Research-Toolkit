@@ -12,7 +12,12 @@ NAMES = ('unsika-thesis','thesis-consistency-auditor','performance-benchmarking'
          'indonesian-academic-writing','research-integrity','thesis-defense',
          'docx-precision-editor','document-format-auditor','document-visual-qa',
          'thesis-revision-manager','document-template-engine','academic-table-designer',
-         'academic-slide-designer','document-diff','citation-field-preservation','preflight')
+         'academic-slide-designer','document-diff','citation-field-preservation','preflight',
+         'paper','report')
+
+
+CONFLICT_PRONE_NAMES = {'paper', 'report'}
+OWNER_MARKER = '.research-toolkit-managed'
 
 
 def linked(path):
@@ -40,7 +45,7 @@ def validate_source(src):
             raise ValueError(f'Link in source skill: {d}')
 
 
-def install(src, base, upgrade=False, dry_run=False):
+def install(src, base, upgrade=False, dry_run=False, replace_conflicting_skills=False):
     validate_source(src)
     cfg = base / '.claude'
     dst = cfg / 'skills'
@@ -51,7 +56,20 @@ def install(src, base, upgrade=False, dry_run=False):
         safe_dir(dst/name)
         if (dst/name).exists() and (src/name).resolve() == (dst/name).resolve():
             raise ValueError(f'Source and target coincide: {name}')
-    actions = [(n, 'UPGRADE' if (dst/n).exists() and upgrade else 'SKIP' if (dst/n).exists() else 'INSTALL') for n in NAMES]
+    actions = []
+    for name in NAMES:
+        target = dst/name
+        marker = target/OWNER_MARKER
+        if not target.exists():
+            action = 'INSTALL'
+        elif not upgrade:
+            action = 'SKIP'
+        elif (name in CONFLICT_PRONE_NAMES and not replace_conflicting_skills
+              and (linked(marker) or not marker.is_file())):
+            action = 'SKIP CONFLICT'
+        else:
+            action = 'UPGRADE'
+        actions.append((name, action))
     print(f'Target: {dst}')
     for name,action in actions:
         print(f'{action}: {name}')
@@ -69,13 +87,15 @@ def install(src, base, upgrade=False, dry_run=False):
     with tempfile.TemporaryDirectory(prefix='thesis-skill-stage-',dir=cfg) as t:
         stage=Path(t)
         for name,action in actions:
-            if action=='SKIP': continue
+            if action in ('SKIP', 'SKIP CONFLICT'): continue
             target=dst/name
             staged=stage/name
             safe_dir(target)
             if (action=='INSTALL' and target.exists()) or (action=='UPGRADE' and not target.exists()):
                 raise RuntimeError(f'Target changed during install: {target}')
             shutil.copytree(src/name,staged)
+            if name in CONFLICT_PRONE_NAMES:
+                (staged/OWNER_MARKER).write_text('Research Toolkit standalone installer\n', encoding='utf-8')
             prior=None
             if action=='UPGRADE':
                 prior=backup_dir/name
@@ -96,11 +116,14 @@ def main():
     p.add_argument('--project-path',type=Path,default=Path.cwd())
     p.add_argument('--upgrade',action='store_true',help='Replace bundled skill directories, keeping original folders in a timestamped backup.')
     p.add_argument('--dry-run',action='store_true',help='Preview only, no filesystem changes.')
+    p.add_argument('--replace-conflicting-skills', action='store_true', help='With --upgrade, back up and replace existing paper/report skills not installed by this installer.')
     a=p.parse_args()
+    if a.replace_conflicting_skills and not a.upgrade:
+        p.error('--replace-conflicting-skills requires --upgrade')
     try:
         base=Path.home() if a.scope=='user' else a.project_path
         if not base.is_dir(): raise ValueError('Project/home directory must exist.')
-        install(Path(__file__).resolve().parent/'skills',base.resolve(),a.upgrade,a.dry_run)
+        install(Path(__file__).resolve().parent/'skills',base.resolve(),a.upgrade,a.dry_run,a.replace_conflicting_skills)
     except (OSError,ValueError,RuntimeError) as exc:
         print(f'Error: {exc}',file=sys.stderr)
         print('Any completed earlier items remain installed; inspect the printed backup path before retrying.',file=sys.stderr)

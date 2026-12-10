@@ -18,8 +18,8 @@ class PluginPackagingTests(unittest.TestCase):
         manifest = self.read_manifest(MANIFEST_DIR / 'plugin.json')
         self.assertEqual(set(manifest), {'name', 'version', 'description', 'author'})
         self.assertTrue(manifest['author']['name'].strip())
-        self.assertEqual(manifest['name'], 'skripsi')
-        self.assertEqual(manifest['version'], '2.2.0')
+        self.assertEqual(manifest['name'], 'research')
+        self.assertEqual(manifest['version'], '3.0.0')
         self.assertTrue(manifest['description'].strip())
         self.assertFalse((ROOT / 'hooks').exists())
         self.assertFalse((ROOT / '.mcp.json').exists())
@@ -30,7 +30,7 @@ class PluginPackagingTests(unittest.TestCase):
         self.assertTrue(marketplace.get('description', '').strip())
         self.assertTrue(marketplace['owner']['name'].strip())
         entry, = marketplace['plugins']
-        self.assertEqual(entry['name'], 'skripsi')
+        self.assertEqual(entry['name'], 'research')
         self.assertEqual(entry['source'], './')
         plugin_root = (ROOT / entry['source']).resolve()
         self.assertEqual(plugin_root, ROOT)
@@ -44,8 +44,8 @@ class PluginPackagingTests(unittest.TestCase):
             if path.is_file()
         }
         self.assertEqual(discovered, set(names))
-        self.assertIn('preflight', discovered)
-        self.assertEqual(len(discovered), 16)
+        self.assertTrue({'paper', 'report', 'preflight'} <= discovered, discovered)
+        self.assertEqual(len(discovered), 18)
 
 
 if __name__ == '__main__':

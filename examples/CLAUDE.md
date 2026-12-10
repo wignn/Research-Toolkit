@@ -10,13 +10,14 @@ Copy the sections that fit your project into its `CLAUDE.md`. Keep any existing 
 
 ## Choose the relevant skill
 
-Use the namespaced commands below with the plugin. For a standalone installation, omit `skripsi:`.
+Use the namespaced commands below with the plugin. For a standalone installation, omit `research:`.
 
-- Campus rules: `/skripsi:unsika-thesis`. Detailed document formatting: `/skripsi:document-format-auditor`.
-- Research logic: `/skripsi:thesis-consistency-auditor`. Experiment design and results: `/skripsi:performance-benchmarking`. Evidence audit: `/skripsi:research-integrity`.
-- Language: `/skripsi:indonesian-academic-writing`. Word edits: `/skripsi:docx-precision-editor`. Live fields: `/skripsi:citation-field-preservation`.
-- Revision tracking: `/skripsi:thesis-revision-manager`. Version comparison: `/skripsi:document-diff`. Rendered layout: `/skripsi:document-visual-qa`.
-- Templates, tables, and slides: `/skripsi:document-template-engine`, `/skripsi:academic-table-designer`, and `/skripsi:academic-slide-designer`. Defense practice: `/skripsi:thesis-defense`.
+- Drafting: `/research:paper` for a paper, `/research:report` for a technical report. Proposal readiness: `/research:preflight`.
+- Campus rules: `/research:unsika-thesis`. Detailed document formatting: `/research:document-format-auditor`.
+- Research logic: `/research:thesis-consistency-auditor`. Experiment design and results: `/research:performance-benchmarking`. Evidence audit: `/research:research-integrity`.
+- Language: `/research:indonesian-academic-writing`. Word edits: `/research:docx-precision-editor`. Live fields: `/research:citation-field-preservation`.
+- Revision tracking: `/research:thesis-revision-manager`. Version comparison: `/research:document-diff`. Rendered layout: `/research:document-visual-qa`.
+- Templates, tables, and slides: `/research:document-template-engine`, `/research:academic-table-designer`, and `/research:academic-slide-designer`. Defense practice: `/research:thesis-defense`.
 
 Load only the skills and references needed for the request.
 

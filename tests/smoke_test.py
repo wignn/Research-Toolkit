@@ -76,13 +76,36 @@ class Tests(unittest.TestCase):
     def test_installer_preview_skip_upgrade_backup(self):
         def cmd(*extra): return run(ROOT/'install.py','--scope','project','--project-path',self.p,*extra)
         self.ok(cmd('--upgrade','--dry-run')); self.assertFalse((self.p/'.claude').exists())
-        self.ok(cmd()); target=self.p/'.claude/skills'; self.assertEqual(len(list(target.iterdir())),16)
-        self.assertTrue((target/'preflight'/'SKILL.md').is_file())
+        self.ok(cmd()); target=self.p/'.claude/skills'; self.assertEqual(len(list(target.iterdir())),18)
+        for skill in ('paper', 'report', 'preflight'):
+            self.assertTrue((target/skill/'SKILL.md').is_file(), skill)
         custom=target/'unsika-thesis/custom.txt'; custom.write_text('keep'); unrelated=target/'unrelated'; unrelated.mkdir(); (unrelated/'keep').write_text('keep')
         self.ok(cmd()); self.assertTrue(custom.exists())
         self.ok(cmd('--upgrade')); self.assertFalse(custom.exists()); self.assertTrue((unrelated/'keep').exists())
         backups=list((self.p/'.claude/thesis-skill-backups').glob('*/unsika-thesis/custom.txt'))
         self.assertEqual(len(backups),1); self.assertEqual(backups[0].read_text(),'keep')
+    def test_installer_preserves_unmanaged_paper_and_report(self):
+        def cmd(*extra): return run(ROOT/'install.py','--scope','project','--project-path',self.p,*extra)
+        target = self.p/'.claude/skills'
+        for name in ('paper', 'report'):
+            (target/name).mkdir(parents=True)
+            (target/name/'SKILL.md').write_text('Existing standalone skill', encoding='utf-8')
+        preview = cmd('--upgrade', '--dry-run'); self.ok(preview)
+        for name in ('paper', 'report'):
+            self.assertIn(f'SKIP CONFLICT: {name}', preview.stdout)
+        self.ok(cmd('--upgrade'))
+        for name in ('paper', 'report'):
+            self.assertEqual((target/name/'SKILL.md').read_text(encoding='utf-8'), 'Existing standalone skill')
+        self.ok(cmd('--upgrade', '--replace-conflicting-skills'))
+        for name in ('paper', 'report'):
+            self.assertEqual((target/name/'SKILL.md').read_bytes(), (ROOT/'skills'/name/'SKILL.md').read_bytes())
+            backups = list((self.p/'.claude/thesis-skill-backups').glob(f'*/{name}/SKILL.md'))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding='utf-8'), 'Existing standalone skill')
+        later = cmd('--upgrade', '--dry-run'); self.ok(later)
+        for name in ('paper', 'report'):
+            self.assertIn(f'UPGRADE: {name}', later.stdout)
+
     def test_statistics_retains_missing_counts_and_rejects_duplicates(self):
         f=self.p/'runs.csv'; f.write_text('scenario,run_id,latency\nA,1,10\nA,2,20\nA,3,\n',encoding='utf-8')
         r=run(STATS,f,'--group','scenario','--metrics','latency'); self.ok(r)
