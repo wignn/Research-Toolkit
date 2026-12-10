@@ -9,7 +9,7 @@ Research Toolkit provides 18 agent skills for drafting academic papers and techn
 Run these commands in your terminal:
 
 ```powershell
-claude plugin marketplace add wignn/skripsi-toolkit
+claude plugin marketplace add wignn/Research-Toolkit
 claude plugin install research@skripsi-tools
 ```
 
@@ -18,7 +18,7 @@ Start a new Claude Code session in your thesis project. Run `/research:thesis-de
 On Claude Code 2.1.275 or later, you can also install from inside a session:
 
 ```text
-/plugin install research --marketplace wignn/skripsi-toolkit
+/plugin install research --marketplace wignn/Research-Toolkit
 ```
 
 To update the plugin, run the following commands, then restart Claude Code:
@@ -47,20 +47,20 @@ Use one installation method at a time. If you are switching from the standalone 
 With Node.js and `npx` installed, run this from your thesis project to preview the available skills:
 
 ```sh
-npx skills add wignn/skripsi-toolkit --list
+npx skills add wignn/Research-Toolkit --list
 ```
 
 Install all skills for your agent. Run only the row you need:
 
 | Agent | Project installation |
 | --- | --- |
-| Antigravity (AGY) | `npx skills add wignn/skripsi-toolkit --skill '*' -a antigravity` |
-| Codex | `npx skills add wignn/skripsi-toolkit --skill '*' -a codex` |
-| Cursor | `npx skills add wignn/skripsi-toolkit --skill '*' -a cursor` |
-| Gemini CLI | `npx skills add wignn/skripsi-toolkit --skill '*' -a gemini-cli` |
-| OpenCode | `npx skills add wignn/skripsi-toolkit --skill '*' -a opencode` |
+| Antigravity (AGY) | `npx skills add wignn/Research-Toolkit --skill '*' -a antigravity` |
+| Codex | `npx skills add wignn/Research-Toolkit --skill '*' -a codex` |
+| Cursor | `npx skills add wignn/Research-Toolkit --skill '*' -a cursor` |
+| Gemini CLI | `npx skills add wignn/Research-Toolkit --skill '*' -a gemini-cli` |
+| OpenCode | `npx skills add wignn/Research-Toolkit --skill '*' -a opencode` |
 
-To install only one skill, replace `'*'` with its name, such as `preflight`. Add `--global` to install outside the current project or `--copy` to copy files instead of using symlinks. To test an unpublished checkout, replace `wignn/skripsi-toolkit` with the path to that checkout. See the [Skills CLI agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for other targets.
+To install only one skill, replace `'*'` with its name, such as `preflight`. Add `--global` to install outside the current project or `--copy` to copy files instead of using symlinks. To test an unpublished checkout, replace `wignn/Research-Toolkit` with the path to that checkout. See the [Skills CLI agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for other targets.
 
 Start a fresh session and ask the agent to use the skill by name, for example: “Use the `preflight` skill to review `naskah/Proposal.docx` before sempro. Do not edit it.” The `/research:…` commands below are specific to the Claude Code plugin. Standalone installation does not install a native plugin or document tools for another agent.
 

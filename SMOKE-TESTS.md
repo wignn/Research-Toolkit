@@ -75,7 +75,7 @@ Both suites should pass, and validation should list 18 `research:` skills, inclu
 Set `CLAUDE_CONFIG_DIR` to a temporary directory before running these commands. Do not use your usual Claude Code profile for the test.
 
 ```powershell
-claude plugin marketplace add wignn/skripsi-toolkit
+claude plugin marketplace add wignn/Research-Toolkit
 claude plugin install research@skripsi-tools
 claude plugin details research
 ```
