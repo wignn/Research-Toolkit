@@ -76,7 +76,8 @@ class Tests(unittest.TestCase):
     def test_installer_preview_skip_upgrade_backup(self):
         def cmd(*extra): return run(ROOT/'install.py','--scope','project','--project-path',self.p,*extra)
         self.ok(cmd('--upgrade','--dry-run')); self.assertFalse((self.p/'.claude').exists())
-        self.ok(cmd()); target=self.p/'.claude/skills'; self.assertEqual(len(list(target.iterdir())),15)
+        self.ok(cmd()); target=self.p/'.claude/skills'; self.assertEqual(len(list(target.iterdir())),16)
+        self.assertTrue((target/'preflight'/'SKILL.md').is_file())
         custom=target/'unsika-thesis/custom.txt'; custom.write_text('keep'); unrelated=target/'unrelated'; unrelated.mkdir(); (unrelated/'keep').write_text('keep')
         self.ok(cmd()); self.assertTrue(custom.exists())
         self.ok(cmd('--upgrade')); self.assertFalse(custom.exists()); self.assertTrue((unrelated/'keep').exists())

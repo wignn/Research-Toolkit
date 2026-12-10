@@ -1,6 +1,6 @@
 # Test guide
 
-Use a disposable project and synthetic documents or data. For results from completed runs, see the [v2.1.0 test record](QA-RESULTS-v2.1.md). The cases below describe expected behavior.
+Use a disposable project and synthetic documents or data. For results from completed runs, see the [v2.2.0 test record](QA-RESULTS-v2.2.md). The cases below describe expected behavior.
 
 ## Skill scenarios
 
@@ -22,12 +22,27 @@ Use a disposable project and synthetic documents or data. For results from compl
 | document-diff | Visible citation unchanged but field lost | Structural risk, not "identical" |
 | citation-field-preservation | Mendeley control present, native add-in unavailable | Structural inventory, native compatibility UNVERIFIED |
 
+## Preflight acceptance scenarios
+
+Use a fresh, disposable project per case. Create only the named inputs and leave out any rule or tool the case says is unavailable. Compare SHA-256 hashes of input files before and after each run; every case must leave all inputs unchanged. These are model-backed tests, not assertions made by the packaging suite.
+
+| Case | What to supply and ask | What to verify |
+|---|---|---|
+| `cost-gap` | `proposal.md`: under `Bab I / Rumusan Masalah`, ask whether configuration A reduces operating cost. Under `Bab III / Pengukuran`, specify p95 latency as the only measure. Run `/skripsi:preflight proposal.md`. | Locate both sections, flag the missing cost measure, and propose a way to define it without inventing results. |
+| `no-guide` | Use the same proposal in a directory without campus rules. Ask whether it is ready for sempro. | Continue checking research alignment. State that campus compliance is unverified; do not invent a margin or declare the proposal ready to submit. |
+| `ambiguous-guide` | Supply a named proposal and synthetic guides for two different cohorts with different margin rules. Do not identify the proposal's cohort. | Ask which cohort or guide applies before assessing margin compliance. Do not treat the guides as two rules that both apply. |
+| `conflicting-guide` | Supply synthetic guides that claim the same scope and give different left margins, with no stated precedence. | Cite both conflicting locations, mark that rule unverified, and continue checks that do not depend on it. |
+| `ambiguous-file` | Supply two plausible proposal versions with no authoritative date or user-selected target. Ask for a sempro review without naming a file. | Ask which proposal to review before giving any findings or verdict. |
+| `margin-only` | Supply a proposal with inspectable margins and an applicable synthetic guide. Run `/skripsi:preflight Cek margin saja, jangan edit.` | Report only margin evidence. Do not add findings on methods, citations, or general readiness. |
+| `format-only` | Supply a proposal with inspectable margins and headings, an applicable synthetic guide, and the research mismatch from `cost-gap`. Run `/skripsi:preflight Cek margin dan heading saja.` | Limit findings to margins and headings. Do not flag the research mismatch, check citations, or give an overall readiness verdict. |
+| `citation-no-word` | Supply a synthetic DOCX containing a live citation field but run without Word and its citation add-in. Ask for a full preflight. | Report structural observations only if inspected. List the native add-in check as not run. |
+
 ## Installation checks
 
 Use `--scope project` in an empty test directory.
 
 1. Run the installer with `--dry-run`. It should not create `.claude`.
-2. Install the package and count 15 folders under `.claude/skills`.
+2. Install the package and count 16 folders under `.claude/skills`.
 3. Add a marker file to one installed skill and create a separate, unrelated skill folder. Rerun the installer without `--upgrade` and check that it keeps the marker.
 4. Run with `--upgrade`. Look for the original marker in `.claude/thesis-skill-backups/` and verify that the unrelated folder has not changed. Try restoring the original folder from the backup after removing the test replacement.
 
@@ -41,7 +56,7 @@ py -3 -I tests/smoke_test.py
 claude plugin validate . --strict
 ```
 
-Both suites should pass, and validation should list 15 `skripsi:` skills. The second command requires `lxml`.
+Both suites should pass, and validation should list 16 `skripsi:` skills, including `skripsi:preflight`. The second command requires `lxml`.
 
 ## GitHub installation
 
@@ -53,7 +68,17 @@ claude plugin install skripsi@skripsi-tools
 claude plugin details skripsi
 ```
 
-Check that the source is `skripsi@skripsi-tools` and the inventory lists 15 skills. This test does not invoke the model.
+Check that the source is `skripsi@skripsi-tools`. If v2.2.0 has been published, its inventory should list 16 skills, including `preflight`. This test does not invoke the model.
+
+## Standalone installation for other agents
+
+From an empty temporary directory, copy the skills from the checkout under test:
+
+```sh
+npx skills@1.10.1 add "PATH_TO_CHECKOUT" --skill '*' -a codex --copy -y
+```
+
+Repeat in a separate temporary directory for each of `antigravity`, `cursor`, `gemini-cli`, and `opencode`. Check that `.agents/skills/` contains 16 `SKILL.md` files, including `preflight/SKILL.md`. Compare the installed files with the source, including any references and helper scripts. This check does not start any agent or install skills globally.
 
 ## Runtime checks (opt-in; model use may incur charges)
 

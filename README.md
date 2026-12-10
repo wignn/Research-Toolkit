@@ -1,8 +1,10 @@
 # Skripsi Toolkit
 
-Skripsi Toolkit is a collection of 15 Claude Code skills for reviewing thesis proposals, planning experiments, editing Word manuscripts, and preparing for a defense. The skills respond in Indonesian by default. For a university-specific review, provide the current official guidelines; the toolkit does not include them.
+Skripsi Toolkit contains 16 agent skills for reviewing thesis proposals, planning experiments, editing Word manuscripts, and preparing for a defense. It is available as a Claude Code plugin or as standalone skills for Antigravity, Codex, Cursor, Gemini CLI, and OpenCode. The skills respond in Indonesian by default. For a university-specific review, provide the current official guidelines; the toolkit does not include them.
 
 ## Install from GitHub
+
+### Claude Code plugin
 
 Run these commands in your terminal:
 
@@ -28,9 +30,37 @@ claude plugin update skripsi@skripsi-tools
 
 Use one installation method at a time. If you are switching from the standalone version, back up and move this toolkit's old skill folders out of the active `.claude/skills` directories. Leave unrelated skills in place.
 
+### Antigravity, Codex, and other agents
+
+With Node.js and `npx` installed, run this from your thesis project to preview the available skills:
+
+```sh
+npx skills add wignn/skripsi-toolkit --list
+```
+
+Install all skills for your agent. Run only the row you need:
+
+| Agent | Project installation |
+| --- | --- |
+| Antigravity (AGY) | `npx skills add wignn/skripsi-toolkit --skill '*' -a antigravity` |
+| Codex | `npx skills add wignn/skripsi-toolkit --skill '*' -a codex` |
+| Cursor | `npx skills add wignn/skripsi-toolkit --skill '*' -a cursor` |
+| Gemini CLI | `npx skills add wignn/skripsi-toolkit --skill '*' -a gemini-cli` |
+| OpenCode | `npx skills add wignn/skripsi-toolkit --skill '*' -a opencode` |
+
+To install only one skill, replace `'*'` with its name, such as `preflight`. Add `--global` to install outside the current project or `--copy` to copy files instead of using symlinks. To test an unpublished checkout, replace `wignn/skripsi-toolkit` with the path to that checkout. See the [Skills CLI agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) for other targets.
+
+Start a fresh session and ask the agent to use the skill by name, for example: “Use the `preflight` skill to review `naskah/Proposal.docx` before sempro. Do not edit it.” The `/skripsi:…` commands below are specific to the Claude Code plugin. Standalone installation does not install a native plugin or document tools for another agent.
+
 ## Examples
 
-**Audit a proposal without changing it.** Provide the manuscript and the guidelines your program uses.
+**Review a proposal before sempro.** Use preflight to check whether the methods and planned measurements answer the research questions. It also reviews format and citations when the necessary sources are available.
+
+```text
+/skripsi:preflight Review naskah/Proposal.docx before sempro. Use the guidelines in pedoman/. List the most important fixes and tell me what you could not check. Do not edit the proposal.
+```
+
+**Check UNSIKA requirements.** Provide the manuscript and the guidelines your program uses.
 
 ```text
 /skripsi:unsika-thesis Audit naskah/Proposal.docx against the guidelines in pedoman/. Do not edit the file. For each finding, give its location and cite the applicable rule.
@@ -52,6 +82,7 @@ Use one installation method at a time. If you are switching from the standalone 
 
 | Plugin command | Use it to |
 | --- | --- |
+| `/skripsi:preflight` | Review a proposal before sempro and get a prioritized list of fixes and unverified checks. |
 | `/skripsi:unsika-thesis` | Check an UNSIKA Informatics manuscript against supplied guidelines. |
 | `/skripsi:thesis-consistency-auditor` | Trace research questions through methods, metrics, results, and conclusions. |
 | `/skripsi:performance-benchmarking` | Plan or review performance experiments, including baselines, workloads, and repeated runs. |
@@ -89,6 +120,6 @@ The toolkit does not install Word, LibreOffice, Mendeley, Zotero, or MCP servers
 
 - [Project instructions example](examples/CLAUDE.md): source material, editing scope, and document checks.
 - [Test guide](SMOKE-TESTS.md): synthetic fixtures and steps for repeating the checks.
-- [v2.1.0 test results](QA-RESULTS-v2.1.md): what was verified and what was not.
+- [v2.2.0 test results](QA-RESULTS-v2.2.md): what was verified and what was not.
 
 Two helper scripts are optional. [`summarize_runs.py`](skills/performance-benchmarking/scripts/summarize_runs.py) computes descriptive statistics across runs. [`docx_guard.py`](skills/docx-precision-editor/references/guard-usage.md) checks DOCX structure and requires `lxml`. Its text replacement supports only a unique, plain-text match; use an appropriate Word editor for more complex changes.
