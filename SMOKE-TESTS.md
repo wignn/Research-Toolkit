@@ -54,33 +54,32 @@ Use synthetic inputs in separate disposable projects. Check that the drafts cite
 Use `--scope project` in an empty test directory.
 
 1. Run the installer with `--dry-run`. It should not create `.claude`.
-2. Install the package and count 18 folders under `.claude/skills`.
+2. Install all skills and count 44 folders under `.claude/skills`. For selective install, count only the skills named with `--skill`.
 3. Add a marker file to one installed skill and create a separate, unrelated skill folder. Rerun the installer without `--upgrade` and check that it keeps the marker.
-4. Run with `--upgrade`. Look for the original marker in `.claude/thesis-skill-backups/` and verify that the unrelated folder has not changed. Try restoring the original folder from the backup after removing the test replacement.
+4. Run with `--upgrade`. Look for the original marker in `.claude/research-toolkit-backups/` and verify that the unrelated folder has not changed. Try restoring the original folder from the backup after removing the test replacement.
 
 ## Plugin packaging checks (Windows)
 
 From the package root:
 
 ```powershell
-py -3 -I tests/test_plugin_packaging.py
-py -3 -I tests/smoke_test.py
+py -3 -I -m unittest discover -s tests -v
 claude plugin validate . --strict
 ```
 
-Both suites should pass, and validation should list 18 `research:` skills, including `research:preflight`. The second command requires `lxml`.
+Both suites should pass. Validation should list all skills present in `skills/`, including `research:preflight` and `research:statistical-analysis`. The second command requires `lxml`.
 
 ## GitHub installation
 
 Set `CLAUDE_CONFIG_DIR` to a temporary directory before running these commands. Do not use your usual Claude Code profile for the test.
 
 ```powershell
-claude plugin marketplace add wignn/skripsi-toolkit
-claude plugin install research@skripsi-tools
+claude plugin marketplace add wignn/Research-Toolkit
+claude plugin install research@research-toolkit
 claude plugin details research
 ```
 
-Once v3.0.0 reaches the marketplace, check that the source is `research@skripsi-tools`. The inventory should list 18 skills, including `paper`, `report`, and `preflight`. This test does not invoke the model.
+After the v4.0.0 repository is available to the marketplace, verify the source is the canonical `wignn/Research-Toolkit` and the plugin is `research@research-toolkit`. The inventory should match `skills/` and include `paper`, `report`, `preflight`, and `statistical-analysis`. This test does not invoke the model.
 
 ## Standalone installation for other agents
 
@@ -90,7 +89,7 @@ From an empty temporary directory, copy the skills from the checkout under test:
 npx skills@1.10.1 add "PATH_TO_CHECKOUT" --skill '*' -a codex --copy -y
 ```
 
-Repeat in a separate temporary directory for each of `antigravity`, `cursor`, `gemini-cli`, and `opencode`. Check that `.agents/skills/` contains 18 `SKILL.md` files, including `preflight/SKILL.md`. Compare the installed files with the source, including any references and helper scripts. This check does not start any agent or install skills globally.
+Repeat in a separate temporary directory for each of `antigravity`, `cursor`, `gemini-cli`, and `opencode`. Check that `.agents/skills/` contains the selected number of `SKILL.md` files, including `preflight/SKILL.md` or whichever skill was selected. Compare the installed files with the source, including any references and helper scripts. This check does not start any agent or install skills globally.
 
 ## Runtime checks (opt-in; model use may incur charges)
 
