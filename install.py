@@ -8,16 +8,14 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-NAMES = ('unsika-thesis','thesis-consistency-auditor','performance-benchmarking',
-         'indonesian-academic-writing','research-integrity','thesis-defense',
-         'docx-precision-editor','document-format-auditor','document-visual-qa',
-         'thesis-revision-manager','document-template-engine','academic-table-designer',
-         'academic-slide-designer','document-diff','citation-field-preservation','preflight',
-         'paper','report')
+NAMES = tuple(sorted(p.parent.name for p in (Path(__file__).resolve().parent / 'skills').glob('*/SKILL.md')))
+TOOLKIT_VERSION = '4.0.0'
 
 
 CONFLICT_PRONE_NAMES = {'paper', 'report'}
 OWNER_MARKER = '.research-toolkit-managed'
+SELECTABLE_NAMES = set(NAMES)
+BACKUP_DIR_NAME = 'research-toolkit-backups'
 
 
 def linked(path):
@@ -45,28 +43,37 @@ def validate_source(src):
             raise ValueError(f'Link in source skill: {d}')
 
 
-def install(src, base, upgrade=False, dry_run=False, replace_conflicting_skills=False):
+def install(src, base, upgrade=False, dry_run=False, replace_conflicting_skills=False, selected=None):
+    selected = tuple(sorted(selected if selected is not None else NAMES))
+    unknown = set(selected) - SELECTABLE_NAMES
+    if unknown:
+        raise ValueError('Unknown skill: ' + ', '.join(sorted(unknown)))
     validate_source(src)
     cfg = base / '.claude'
     dst = cfg / 'skills'
-    backups = cfg / 'thesis-skill-backups'
+    backups = cfg / BACKUP_DIR_NAME
     for p in (cfg,dst,backups):
         safe_dir(p)
-    for name in NAMES:
+    for name in selected:
         safe_dir(dst/name)
         if (dst/name).exists() and (src/name).resolve() == (dst/name).resolve():
             raise ValueError(f'Source and target coincide: {name}')
+        if (dst/name).exists() and linked(dst/name):
+            raise ValueError(f'Unsafe linked target: {dst/name}')
     actions = []
-    for name in NAMES:
+    for name in selected:
         target = dst/name
         marker = target/OWNER_MARKER
         if not target.exists():
             action = 'INSTALL'
         elif not upgrade:
             action = 'SKIP'
-        elif (name in CONFLICT_PRONE_NAMES and not replace_conflicting_skills
-              and (linked(marker) or not marker.is_file())):
+        elif linked(marker):
             action = 'SKIP CONFLICT'
+        elif not marker.is_file() and not replace_conflicting_skills:
+            action = 'SKIP CONFLICT'
+        elif marker.is_file() and not upgrade:
+            action = 'SKIP'
         else:
             action = 'UPGRADE'
         actions.append((name, action))
@@ -94,8 +101,7 @@ def install(src, base, upgrade=False, dry_run=False, replace_conflicting_skills=
             if (action=='INSTALL' and target.exists()) or (action=='UPGRADE' and not target.exists()):
                 raise RuntimeError(f'Target changed during install: {target}')
             shutil.copytree(src/name,staged)
-            if name in CONFLICT_PRONE_NAMES:
-                (staged/OWNER_MARKER).write_text('Research Toolkit standalone installer\n', encoding='utf-8')
+            (staged/OWNER_MARKER).write_text(f'Research Toolkit {TOOLKIT_VERSION} standalone installer\n', encoding='utf-8')
             prior=None
             if action=='UPGRADE':
                 prior=backup_dir/name
@@ -114,16 +120,27 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--scope',choices=['user','project'],default='user')
     p.add_argument('--project-path',type=Path,default=Path.cwd())
+    p.add_argument('--list',action='store_true',help='List available skills and exit.')
+    p.add_argument('--skill',action='append',dest='skills',help='Select a skill; repeat for multiple skills. Defaults to all.')
+    p.add_argument('--replace-conflicts',action='store_true',help='With --upgrade, replace unmanaged selected skills after preview; originals are backed up.')
     p.add_argument('--upgrade',action='store_true',help='Replace bundled skill directories, keeping original folders in a timestamped backup.')
     p.add_argument('--dry-run',action='store_true',help='Preview only, no filesystem changes.')
     p.add_argument('--replace-conflicting-skills', action='store_true', help='With --upgrade, back up and replace existing paper/report skills not installed by this installer.')
     a=p.parse_args()
     if a.replace_conflicting_skills and not a.upgrade:
         p.error('--replace-conflicting-skills requires --upgrade')
+    if a.replace_conflicts and not a.upgrade:
+        p.error('--replace-conflicts requires --upgrade')
+    if a.list:
+        print('Research Toolkit ' + TOOLKIT_VERSION)
+        print('\n'.join(NAMES))
+        return 0
     try:
         base=Path.home() if a.scope=='user' else a.project_path
         if not base.is_dir(): raise ValueError('Project/home directory must exist.')
-        install(Path(__file__).resolve().parent/'skills',base.resolve(),a.upgrade,a.dry_run,a.replace_conflicting_skills)
+        selected=a.skills if a.skills else NAMES
+        replace = a.replace_conflicting_skills or a.replace_conflicts
+        install(Path(__file__).resolve().parent/'skills',base.resolve(),a.upgrade,a.dry_run,replace,selected)
     except (OSError,ValueError,RuntimeError) as exc:
         print(f'Error: {exc}',file=sys.stderr)
         print('Any completed earlier items remain installed; inspect the printed backup path before retrying.',file=sys.stderr)

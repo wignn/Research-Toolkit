@@ -1,6 +1,6 @@
 ---
 name: preflight
-description: Use when a student asks for a combined thesis proposal readiness check before seminar proposal (sempro), such as cek kesiapan proposal, audit sebelum sempro, or review naskah proposal before submission. Not for final-defense readiness, rewriting, or focused requests such as formatting-only or citation-only checks.
+description: Use when checking an undergraduate thesis proposal's research readiness before seminar proposal (sempro), including question-method alignment and required checks. Use `submission-preflight` for a near-final journal/conference package against venue rules. Not for final-defense readiness, rewriting, or formatting-only checks.
 ---
 
 # Sempro Preflight

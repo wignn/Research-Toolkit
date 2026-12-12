@@ -1,8 +1,8 @@
 {
-  "name": "skripsi-tools",
+  "name": "research-toolkit",
   "description": "Research Toolkit for academic and technical writing.",
   "owner": {
-    "name": "Skripsi Tools maintainers"
+    "name": "Research Toolkit maintainers"
   },
   "plugins": [
     {

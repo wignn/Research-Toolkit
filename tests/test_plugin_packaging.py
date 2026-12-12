@@ -19,14 +19,14 @@ class PluginPackagingTests(unittest.TestCase):
         self.assertEqual(set(manifest), {'name', 'version', 'description', 'author'})
         self.assertTrue(manifest['author']['name'].strip())
         self.assertEqual(manifest['name'], 'research')
-        self.assertEqual(manifest['version'], '3.0.0')
+        self.assertEqual(manifest['version'], '4.0.0')
         self.assertTrue(manifest['description'].strip())
         self.assertFalse((ROOT / 'hooks').exists())
         self.assertFalse((ROOT / '.mcp.json').exists())
 
     def test_marketplace_installs_same_root_plugin(self):
         marketplace = self.read_manifest(MANIFEST_DIR / 'marketplace.json')
-        self.assertEqual(marketplace['name'], 'skripsi-tools')
+        self.assertEqual(marketplace['name'], 'research-toolkit')
         self.assertTrue(marketplace.get('description', '').strip())
         self.assertTrue(marketplace['owner']['name'].strip())
         entry, = marketplace['plugins']
@@ -45,7 +45,7 @@ class PluginPackagingTests(unittest.TestCase):
         }
         self.assertEqual(discovered, set(names))
         self.assertTrue({'paper', 'report', 'preflight'} <= discovered, discovered)
-        self.assertEqual(len(discovered), 18)
+        self.assertGreaterEqual(len(discovered), 40)
 
 
 if __name__ == '__main__':
